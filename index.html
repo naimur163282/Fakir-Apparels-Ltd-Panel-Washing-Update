@@ -1,0 +1,1461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fakir Apparels - Batch Tracking System</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            background-color: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(to right, #1e3c72, #2a5298);
+            color: white;
+            padding: 25px 30px;
+            text-align: center;
+            position: relative;
+        }
+        
+        .telegram-badge {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background-color: #0088cc;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .telegram-badge:hover {
+            background-color: #0077b5;
+            transform: translateY(-2px);
+        }
+        
+        .telegram-badge .status {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background-color: #4CAF50;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+        
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 5px;
+        }
+        
+        .header h2 {
+            font-size: 18px;
+            font-weight: 400;
+            opacity: 0.9;
+        }
+        
+        .telegram-config {
+            background-color: #f8f9fa;
+            padding: 20px;
+            margin: 20px;
+            border-radius: 10px;
+            border: 2px solid #e9ecef;
+        }
+        
+        .config-form {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+        
+        .config-group {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .config-group label {
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 500;
+            font-size: 14px;
+        }
+        
+        .config-group input {
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+        
+        .telegram-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .content {
+            display: flex;
+            flex-wrap: wrap;
+            padding: 20px;
+            gap: 20px;
+        }
+        
+        .input-section {
+            flex: 1;
+            min-width: 400px;
+            background-color: #f9f9f9;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            max-height: 85vh;
+            overflow-y: auto;
+        }
+        
+        .report-section {
+            flex: 2;
+            min-width: 400px;
+            background-color: #f9f9f9;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            max-height: 85vh;
+            overflow-y: auto;
+        }
+        
+        .section-title {
+            color: #2a5298;
+            font-size: 20px;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #eaeaea;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .batch-group {
+            margin-bottom: 25px;
+            padding: 20px;
+            background-color: white;
+            border-radius: 8px;
+            border-left: 4px solid #2a5298;
+            position: relative;
+        }
+        
+        .batch-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .batch-title {
+            font-weight: 600;
+            color: #333;
+            font-size: 18px;
+            background-color: #f0f5ff;
+            padding: 10px 15px;
+            border-radius: 5px;
+        }
+        
+        .remove-batch {
+            background-color: #dc3545;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background-color 0.3s;
+        }
+        
+        .remove-batch:hover {
+            background-color: #c82333;
+        }
+        
+        /* Updated form grid for 5 fields */
+        .batch-info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .form-group label {
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 500;
+            font-size: 14px;
+        }
+        
+        .form-group input,
+        .form-group select {
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+        
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #2a5298;
+            box-shadow: 0 0 0 2px rgba(42, 82, 152, 0.2);
+        }
+        
+        .production-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+            padding: 20px;
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            border: 1px solid #e9ecef;
+        }
+        
+        .production-group {
+            display: flex;
+            flex-direction: column;
+            background-color: white;
+            padding: 15px;
+            border-radius: 5px;
+            border: 1px solid #dee2e6;
+        }
+        
+        .production-group label {
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 500;
+            font-size: 14px;
+            display: flex;
+            justify-content: space-between;
+        }
+        
+        .weight-input-group {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 10px;
+        }
+        
+        .weight-input-group input {
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+        
+        .unit {
+            display: flex;
+            align-items: center;
+            padding: 0 10px;
+            background-color: #f8f9fa;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+            color: #666;
+            min-width: 60px;
+            justify-content: center;
+        }
+        
+        .status-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+            padding: 20px;
+            background-color: #f0f8ff;
+            border-radius: 8px;
+        }
+        
+        .status-group {
+            display: flex;
+            flex-direction: column;
+            background-color: white;
+            padding: 15px;
+            border-radius: 5px;
+            border: 1px solid #d1e7ff;
+        }
+        
+        .status-group label {
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 500;
+            font-size: 14px;
+        }
+        
+        .status-select {
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+            background-color: white;
+        }
+        
+        .totals-section {
+            background-color: #e8f4ff;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 25px;
+        }
+        
+        .total-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+        
+        .total-item {
+            background-color: white;
+            padding: 15px;
+            border-radius: 5px;
+            border: 1px solid #d1e7ff;
+            text-align: center;
+        }
+        
+        .total-label {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 5px;
+        }
+        
+        .total-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #1e3c72;
+        }
+        
+        .total-unit {
+            font-size: 12px;
+            color: #888;
+            margin-left: 5px;
+        }
+        
+        .buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 25px;
+            flex-wrap: wrap;
+        }
+        
+        .btn {
+            padding: 14px 25px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            flex: 1;
+            min-width: 150px;
+        }
+        
+        .btn-telegram {
+            background-color: #0088cc;
+            color: white;
+        }
+        
+        .btn-telegram:hover {
+            background-color: #0077b5;
+            transform: translateY(-2px);
+        }
+        
+        .btn-primary {
+            background-color: #2a5298;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background-color: #1e3c72;
+            transform: translateY(-2px);
+        }
+        
+        .btn-success {
+            background-color: #28a745;
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background-color: #218838;
+            transform: translateY(-2px);
+        }
+        
+        .btn-danger {
+            background-color: #dc3545;
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background-color: #c82333;
+            transform: translateY(-2px);
+        }
+        
+        .btn-warning {
+            background-color: #ffc107;
+            color: #212529;
+        }
+        
+        .btn-warning:hover {
+            background-color: #e0a800;
+            transform: translateY(-2px);
+        }
+        
+        .btn-info {
+            background-color: #17a2b8;
+            color: white;
+        }
+        
+        .btn-info:hover {
+            background-color: #138496;
+            transform: translateY(-2px);
+        }
+        
+        .chart-container {
+            height: 300px;
+            margin: 20px 0;
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid #eee;
+        }
+        
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            background-color: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+        }
+        
+        .data-table th {
+            background-color: #2a5298;
+            color: white;
+            padding: 12px 15px;
+            text-align: left;
+            font-size: 14px;
+        }
+        
+        .data-table td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #eee;
+            font-size: 14px;
+        }
+        
+        .data-table tr:nth-child(even) {
+            background-color: #f8f9fa;
+        }
+        
+        .data-table tr:hover {
+            background-color: #e9f7fe;
+        }
+        
+        .footer {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+            font-size: 14px;
+            border-top: 1px solid #eee;
+        }
+        
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 25px;
+            background-color: #28a745;
+            color: white;
+            border-radius: 8px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            transform: translateX(150%);
+            transition: transform 0.5s ease;
+            z-index: 1000;
+        }
+        
+        .notification.show {
+            transform: translateX(0);
+        }
+        
+        .notification.error {
+            background-color: #dc3545;
+        }
+        
+        .notification.warning {
+            background-color: #ffc107;
+            color: #212529;
+        }
+        
+        .batch-actions {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .telegram-log {
+            background-color: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 20px;
+            max-height: 200px;
+            overflow-y: auto;
+            font-family: monospace;
+            font-size: 12px;
+            border: 1px solid #dee2e6;
+        }
+        
+        .log-entry {
+            padding: 5px 0;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .log-entry.success {
+            color: #28a745;
+        }
+        
+        .log-entry.error {
+            color: #dc3545;
+        }
+        
+        .log-entry.info {
+            color: #17a2b8;
+        }
+        
+        @media (max-width: 768px) {
+            .content {
+                flex-direction: column;
+            }
+            
+            .input-section,
+            .report-section {
+                min-width: 100%;
+                max-height: none;
+            }
+            
+            .batch-info-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .buttons {
+                flex-direction: column;
+            }
+            
+            .batch-actions {
+                flex-direction: column;
+            }
+            
+            .telegram-badge {
+                position: static;
+                margin-top: 10px;
+                justify-content: center;
+            }
+            
+            .weight-input-group {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Fakir Apparels Ltd</h1>
+            <h2>Batch Tracking System - Buyer, Color, Lot, Roll, Weight</h2>
+            <div class="telegram-badge" onclick="toggleTelegramConfig()">
+                <span>Telegram Bot Connected</span>
+                <div class="status"></div>
+            </div>
+        </div>
+        
+        <div class="telegram-config" id="telegramConfig" style="display: none;">
+            <h3 class="section-title">Telegram Bot Configuration</h3>
+            <div class="config-form">
+                <div class="config-group">
+                    <label>Bot Token</label>
+                    <input type="password" id="botToken" placeholder="Enter your bot token" value="8569704168:AAH0r3fhROM-6GdSqAIuFR40b4EUasSbsgk">
+                </div>
+                <div class="config-group">
+                    <label>Chat ID (Optional)</label>
+                    <input type="text" id="chatId" placeholder="Leave empty for default">
+                </div>
+                <div class="config-group">
+                    <label>Bot Username</label>
+                    <input type="text" id="botUsername" value="PANELWASH_BOT" readonly>
+                </div>
+            </div>
+            <div class="telegram-actions">
+                <button class="btn btn-telegram" onclick="saveTelegramConfig()">Save Configuration</button>
+                <button class="btn btn-info" onclick="testTelegramConnection()">Test Connection</button>
+                <button class="btn btn-warning" onclick="sendTestMessage()">Send Test Message</button>
+            </div>
+            <div class="telegram-log" id="telegramLog">
+                <!-- Telegram logs will appear here -->
+            </div>
+        </div>
+        
+        <div class="content">
+            <div class="input-section">
+                <h3 class="section-title">
+                    Batch Information
+                    <button class="btn btn-success" onclick="addNewBatch()" style="padding: 8px 15px; font-size: 14px;">
+                        + Add New Batch
+                    </button>
+                </h3>
+                
+                <div id="batches-container">
+                    <!-- Batches will be added here dynamically -->
+                </div>
+                
+                <div class="totals-section">
+                    <h3 class="section-title">Overall Totals</h3>
+                    <div class="total-grid">
+                        <div class="total-item">
+                            <div class="total-label">Total Wash Pieces</div>
+                            <div class="total-value" id="total-wash-qty">0</div>
+                        </div>
+                        <div class="total-item">
+                            <div class="total-label">Total Weight</div>
+                            <div class="total-value" id="total-weight">0<span class="total-unit">kg</span></div>
+                        </div>
+                        <div class="total-item">
+                            <div class="total-label">Total Hydro OK</div>
+                            <div class="total-value" id="total-hydro">0</div>
+                        </div>
+                        <div class="total-item">
+                            <div class="total-label">Total Dryer OK</div>
+                            <div class="total-value" id="total-dryer">0</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="buttons">
+                    <button class="btn btn-primary" onclick="saveAllData()">Save All Data</button>
+                    <button class="btn btn-success" onclick="exportToCSV()">Export to CSV</button>
+                    <button class="btn btn-telegram" onclick="sendToTelegram()">Send to Telegram</button>
+                </div>
+            </div>
+            
+            <div class="report-section">
+                <h3 class="section-title">Batch Production Report</h3>
+                
+                <div class="chart-container">
+                    <canvas id="productionChart"></canvas>
+                </div>
+                
+                <div class="batch-actions">
+                    <button class="btn btn-warning" onclick="generatePNGReport()">Generate PNG Report</button>
+                    <button class="btn btn-info" onclick="sendReportToTelegram()">Send Report to Telegram</button>
+                    <button class="btn btn-danger" onclick="clearAllData()">Clear All Data</button>
+                </div>
+                
+                <table class="data-table" id="summary-table">
+                    <thead>
+                        <tr>
+                            <th>Batch No</th>
+                            <th>Buyer</th>
+                            <th>Color</th>
+                            <th>Lot</th>
+                            <th>Roll</th>
+                            <th>Weight (kg)</th>
+                            <th>Wash Pcs</th>
+                            <th>Hydro OK</th>
+                            <th>Dryer OK</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="summary-table-body">
+                        <!-- Data will be populated here -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p>Fakir Apparels Ltd - Batch Tracking System | Tracking: Buyer, Color, Lot, Roll, Weight | Bot: @PANELWASH_BOT</p>
+        </div>
+    </div>
+    
+    <div class="notification" id="notification">
+        Data saved successfully!
+    </div>
+
+    <script>
+        // Telegram Bot Configuration
+        const TELEGRAM_API_URL = 'https://api.telegram.org/bot';
+        let telegramConfig = {
+            botToken: '8569704168:AAH0r3fhROM-6GdSqAIuFR40b4EUasSbsgk',
+            chatId: '',
+            botUsername: 'PANELWASH_BOT'
+        };
+        
+        // Global variables
+        let batches = [];
+        let batchCounter = 1;
+        let productionChart = null;
+        let telegramLog = [];
+        
+        // Load telegram config from localStorage
+        function loadTelegramConfig() {
+            const savedConfig = localStorage.getItem('telegramConfig');
+            if (savedConfig) {
+                telegramConfig = JSON.parse(savedConfig);
+                document.getElementById('botToken').value = telegramConfig.botToken;
+                document.getElementById('chatId').value = telegramConfig.chatId || '';
+                document.getElementById('botUsername').value = telegramConfig.botUsername || 'PANELWASH_BOT';
+            }
+        }
+        
+        // Save telegram config
+        function saveTelegramConfig() {
+            telegramConfig.botToken = document.getElementById('botToken').value.trim();
+            telegramConfig.chatId = document.getElementById('chatId').value.trim();
+            telegramConfig.botUsername = document.getElementById('botUsername').value.trim();
+            
+            localStorage.setItem('telegramConfig', JSON.stringify(telegramConfig));
+            addLog('Configuration saved successfully!', 'success');
+            showNotification('Telegram configuration saved!');
+        }
+        
+        // Toggle telegram config panel
+        function toggleTelegramConfig() {
+            const configPanel = document.getElementById('telegramConfig');
+            configPanel.style.display = configPanel.style.display === 'none' ? 'block' : 'none';
+        }
+        
+        // Test Telegram connection
+        async function testTelegramConnection() {
+            if (!telegramConfig.botToken) {
+                addLog('Error: Bot token is required!', 'error');
+                return;
+            }
+            
+            try {
+                addLog('Testing connection to Telegram API...', 'info');
+                const response = await fetch(`${TELEGRAM_API_URL}${telegramConfig.botToken}/getMe`);
+                const data = await response.json();
+                
+                if (data.ok) {
+                    addLog(`✅ Connected successfully! Bot: @${data.result.username}`, 'success');
+                    addLog(`Bot Name: ${data.result.first_name}`, 'info');
+                    showNotification('Telegram connection successful!');
+                } else {
+                    addLog(`❌ Connection failed: ${data.description}`, 'error');
+                }
+            } catch (error) {
+                addLog(`❌ Network error: ${error.message}`, 'error');
+            }
+        }
+        
+        // Send test message
+        async function sendTestMessage() {
+            if (!telegramConfig.botToken) {
+                addLog('Error: Bot token is required!', 'error');
+                return;
+            }
+            
+            try {
+                addLog('Sending test message...', 'info');
+                const chatId = telegramConfig.chatId || await getDefaultChatId();
+                
+                if (!chatId) {
+                    addLog('Error: No chat ID available. Please start a chat with the bot first.', 'error');
+                    return;
+                }
+                
+                const message = `🧪 Test Message from Fakir Apparels Batch Tracking System\n✅ Connection successful!\n🕒 ${new Date().toLocaleString()}`;
+                
+                const response = await fetch(`${TELEGRAM_API_URL}${telegramConfig.botToken}/sendMessage`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        chat_id: chatId,
+                        text: message,
+                        parse_mode: 'HTML'
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.ok) {
+                    addLog('✅ Test message sent successfully!', 'success');
+                    showNotification('Test message sent to Telegram!');
+                } else {
+                    addLog(`❌ Failed to send message: ${data.description}`, 'error');
+                }
+            } catch (error) {
+                addLog(`❌ Network error: ${error.message}`, 'error');
+            }
+        }
+        
+        // Get default chat ID
+        async function getDefaultChatId() {
+            try {
+                const response = await fetch(`${TELEGRAM_API_URL}${telegramConfig.botToken}/getUpdates`);
+                const data = await response.json();
+                
+                if (data.ok && data.result.length > 0) {
+                    const chatId = data.result[data.result.length - 1].message.chat.id;
+                    telegramConfig.chatId = chatId;
+                    localStorage.setItem('telegramConfig', JSON.stringify(telegramConfig));
+                    addLog(`Found chat ID: ${chatId}`, 'info');
+                    return chatId;
+                }
+            } catch (error) {
+                console.error('Error getting chat ID:', error);
+            }
+            return null;
+        }
+        
+        // Send batch data to Telegram
+        async function sendToTelegram() {
+            if (batches.length === 0) {
+                addLog('No data to send. Please add batch information first.', 'warning');
+                showNotification('No data to send!', 'warning');
+                return;
+            }
+            
+            if (!telegramConfig.botToken) {
+                addLog('Error: Bot token is not configured!', 'error');
+                showNotification('Please configure Telegram bot first!', 'error');
+                return;
+            }
+            
+            try {
+                addLog('Preparing batch data for Telegram...', 'info');
+                const chatId = telegramConfig.chatId || await getDefaultChatId();
+                
+                if (!chatId) {
+                    addLog('Error: No chat ID available. Please start a chat with the bot first.', 'error');
+                    showNotification('Please start a chat with @PANELWASH_BOT first!', 'error');
+                    return;
+                }
+                
+                // Format the message
+                let message = `<b>🏭 Fakir Apparels - Batch Tracking Report</b>\n`;
+                message += `📅 ${new Date().toLocaleString()}\n`;
+                message += `📊 Total Batches: ${batches.length}\n\n`;
+                
+                message += `<b>📋 Batch Details:</b>\n`;
+                batches.forEach((batch, index) => {
+                    message += `<b>${index + 1}. ${batch.batchNo}</b>\n`;
+                    message += `   👥 Buyer: ${batch.buyer || 'N/A'}\n`;
+                    message += `   🎨 Color: ${batch.color || 'N/A'}\n`;
+                    message += `   🏷️ Lot: ${batch.lot || 'N/A'}\n`;
+                    message += `   📜 Roll: ${batch.roll || 'N/A'}\n`;
+                    message += `   ⚖️ Weight: ${batch.weight || 0} kg\n`;
+                    message += `   👕 Wash: ${batch.washQty || 0} pcs\n`;
+                    message += `   💧 Hydro: ${batch.hydroOK || 0} pcs\n`;
+                    message += `   🔥 Dryer: ${batch.dryerOK || 0} pcs\n`;
+                    message += `   📍 Status: ${batch.washStatus}/${batch.hydroStatus}/${batch.dryerStatus}\n\n`;
+                });
+                
+                message += `<b>📈 Overall Totals:</b>\n`;
+                message += `⚖️ Total Weight: ${document.getElementById('total-weight').textContent}\n`;
+                message += `👕 Total Wash: ${document.getElementById('total-wash-qty').textContent} pcs\n`;
+                message += `💧 Total Hydro OK: ${document.getElementById('total-hydro').textContent} pcs\n`;
+                message += `🔥 Total Dryer OK: ${document.getElementById('total-dryer').textContent} pcs\n\n`;
+                
+                message += `Generated by Fakir Apparels Batch Tracking System`;
+                
+                // Send message to Telegram
+                const response = await fetch(`${TELEGRAM_API_URL}${telegramConfig.botToken}/sendMessage`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        chat_id: chatId,
+                        text: message,
+                        parse_mode: 'HTML'
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.ok) {
+                    addLog('✅ Batch data sent to Telegram successfully!', 'success');
+                    showNotification('Batch data sent to Telegram!');
+                } else {
+                    addLog(`❌ Failed to send data: ${data.description}`, 'error');
+                }
+            } catch (error) {
+                addLog(`❌ Network error: ${error.message}`, 'error');
+                showNotification('Failed to send to Telegram!', 'error');
+            }
+        }
+        
+        // Send detailed report to Telegram
+        async function sendReportToTelegram() {
+            if (batches.length === 0) {
+                showNotification('No data to send!', 'warning');
+                return;
+            }
+            
+            if (!telegramConfig.botToken) {
+                showNotification('Please configure Telegram bot first!', 'error');
+                return;
+            }
+            
+            try {
+                // Calculate totals
+                const totals = {
+                    weight: batches.reduce((sum, batch) => sum + (parseFloat(batch.weight) || 0), 0),
+                    washQty: batches.reduce((sum, batch) => sum + (parseFloat(batch.washQty) || 0), 0),
+                    hydroOK: batches.reduce((sum, batch) => sum + (parseFloat(batch.hydroOK) || 0), 0),
+                    dryerOK: batches.reduce((sum, batch) => sum + (parseFloat(batch.dryerOK) || 0), 0)
+                };
+                
+                // Format detailed report
+                let report = `<b>📊 FAKIR APPARELS - BATCH TRACKING REPORT</b>\n`;
+                report += `══════════════════════════════════════\n`;
+                report += `📅 Report Date: ${new Date().toLocaleDateString()}\n`;
+                report += `🕒 Report Time: ${new Date().toLocaleTimeString()}\n`;
+                report += `📋 Total Batches: ${batches.length}\n`;
+                report += `══════════════════════════════════════\n\n`;
+                
+                report += `<b>📈 OVERALL TOTALS:</b>\n`;
+                report += `├─ ⚖️ Total Weight: ${totals.weight.toLocaleString('en-IN', {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2
+                })} kg\n`;
+                report += `├─ 👕 Total Wash Pieces: ${totals.washQty.toLocaleString()} pcs\n`;
+                report += `├─ 💧 Total Hydro OK: ${totals.hydroOK.toLocaleString()} pcs\n`;
+                report += `└─ 🔥 Total Dryer OK: ${totals.dryerOK.toLocaleString()} pcs\n\n`;
+                
+                report += `<b>📋 BATCH DETAILS:</b>\n`;
+                report += `══════════════════════════════════════\n`;
+                
+                batches.forEach((batch, index) => {
+                    report += `<b>Batch ${index + 1}: ${batch.batchNo}</b>\n`;
+                    report += `├─ 👥 Buyer: ${batch.buyer || '-'}\n`;
+                    report += `├─ 🎨 Color: ${batch.color || '-'}\n`;
+                    report += `├─ 🏷️ Lot: ${batch.lot || '-'}\n`;
+                    report += `├─ 📜 Roll: ${batch.roll || '-'}\n`;
+                    report += `├─ ⚖️ Weight: ${batch.weight || 0} kg\n`;
+                    report += `├─ 👕 Wash: ${batch.washQty || 0} pcs\n`;
+                    report += `├─ 💧 Hydro: ${batch.hydroOK || 0} pcs (${batch.hydroStatus})\n`;
+                    report += `├─ 🔥 Dryer: ${batch.dryerOK || 0} pcs (${batch.dryerStatus})\n`;
+                    report += `└─ 📍 Overall: ${batch.washStatus}/${batch.hydroStatus}/${batch.dryerStatus}\n`;
+                    report += `──────────────────────────────────────\n`;
+                });
+                
+                report += `\n<i>🔗 Sent via Fakir Apparels Batch Tracking System</i>`;
+                report += `\n<i>🤖 Bot: @${telegramConfig.botUsername}</i>`;
+                
+                // Send to Telegram
+                const chatId = telegramConfig.chatId || await getDefaultChatId();
+                if (!chatId) {
+                    showNotification('Please start a chat with @PANELWASH_BOT first!', 'error');
+                    return;
+                }
+                
+                const response = await fetch(`${TELEGRAM_API_URL}${telegramConfig.botToken}/sendMessage`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        chat_id: chatId,
+                        text: report,
+                        parse_mode: 'HTML'
+                    })
+                });
+                
+                if (response.ok) {
+                    addLog('✅ Detailed batch report sent to Telegram!', 'success');
+                    showNotification('Detailed batch report sent to Telegram!');
+                }
+            } catch (error) {
+                addLog(`❌ Error sending report: ${error.message}`, 'error');
+                showNotification('Failed to send report!', 'error');
+            }
+        }
+        
+        // Add log entry
+        function addLog(message, type = 'info') {
+            const logEntry = {
+                timestamp: new Date().toLocaleTimeString(),
+                message: message,
+                type: type
+            };
+            
+            telegramLog.unshift(logEntry);
+            if (telegramLog.length > 20) telegramLog.pop();
+            
+            updateLogDisplay();
+        }
+        
+        // Update log display
+        function updateLogDisplay() {
+            const logContainer = document.getElementById('telegramLog');
+            logContainer.innerHTML = telegramLog.map(entry => 
+                `<div class="log-entry ${entry.type}">[${entry.timestamp}] ${entry.message}</div>`
+            ).join('');
+        }
+        
+        // Initialize from localStorage
+        function initFromStorage() {
+            const savedData = localStorage.getItem('fakirBatches');
+            if (savedData) {
+                batches = JSON.parse(savedData);
+                batchCounter = batches.length > 0 ? Math.max(...batches.map(b => b.id)) + 1 : 1;
+                renderAllBatches();
+                updateTotals();
+                updateSummaryTable();
+                updateChart();
+            } else {
+                addNewBatch();
+            }
+        }
+        
+        // Batch template with your required fields
+        function createBatchTemplate(id) {
+            return {
+                id: id,
+                batchNo: `BATCH-${id.toString().padStart(3, '0')}`,
+                buyer: '',
+                color: '',
+                lot: '',
+                roll: '',
+                weight: 0,
+                washQty: 0,
+                hydroOK: 0,
+                dryerOK: 0,
+                washStatus: 'Pending',
+                hydroStatus: 'Pending',
+                dryerStatus: 'Pending',
+                date: new Date().toISOString().split('T')[0]
+            };
+        }
+        
+        // Add new batch
+        function addNewBatch() {
+            const newBatch = createBatchTemplate(batchCounter++);
+            batches.push(newBatch);
+            renderAllBatches();
+            showNotification('New batch added successfully!');
+        }
+        
+        // Remove batch
+        function removeBatch(batchId) {
+            batches = batches.filter(batch => batch.id !== batchId);
+            renderAllBatches();
+            updateTotals();
+            updateSummaryTable();
+            updateChart();
+            showNotification('Batch removed successfully!');
+        }
+        
+        // Render all batches with your required fields
+        function renderAllBatches() {
+            const container = document.getElementById('batches-container');
+            container.innerHTML = '';
+            
+            batches.forEach(batch => {
+                const batchHTML = `
+                    <div class="batch-group" data-batch-id="${batch.id}">
+                        <div class="batch-header">
+                            <div class="batch-title">${batch.batchNo}</div>
+                            <button class="remove-batch" onclick="removeBatch(${batch.id})">Remove Batch</button>
+                        </div>
+                        
+                        <div class="batch-info-grid">
+                            <div class="form-group">
+                                <label>Buyer</label>
+                                <input type="text" value="${batch.buyer}" 
+                                       onchange="updateBatch(${batch.id}, 'buyer', this.value)"
+                                       placeholder="Enter buyer name">
+                            </div>
+                            <div class="form-group">
+                                <label>Color</label>
+                                <input type="text" value="${batch.color}" 
+                                       onchange="updateBatch(${batch.id}, 'color', this.value)"
+                                       placeholder="Enter color">
+                            </div>
+                            <div class="form-group">
+                                <label>Lot Number</label>
+                                <input type="text" value="${batch.lot}" 
+                                       onchange="updateBatch(${batch.id}, 'lot', this.value)"
+                                       placeholder="Enter lot number">
+                            </div>
+                            <div class="form-group">
+                                <label>Roll Number</label>
+                                <input type="text" value="${batch.roll}" 
+                                       onchange="updateBatch(${batch.id}, 'roll', this.value)"
+                                       placeholder="Enter roll number">
+                            </div>
+                            <div class="form-group">
+                                <label>Weight (kg)</label>
+                                <div class="weight-input-group">
+                                    <input type="number" value="${batch.weight}" 
+                                           onchange="updateBatch(${batch.id}, 'weight', parseFloat(this.value) || 0)"
+                                           min="0" step="0.01" placeholder="Enter weight">
+                                    <div class="unit">kg</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="production-grid">
+                            <div class="production-group">
+                                <label>Wash Quantity <span>(Pieces)</span></label>
+                                <input type="number" value="${batch.washQty}" 
+                                       onchange="updateBatch(${batch.id}, 'washQty', parseFloat(this.value) || 0)"
+                                       min="0" step="1" placeholder="Wash pieces">
+                            </div>
+                            
+                            <div class="production-group">
+                                <label>Hydro OK <span>(Pieces)</span></label>
+                                <input type="number" value="${batch.hydroOK}" 
+                                       onchange="updateBatch(${batch.id}, 'hydroOK', parseFloat(this.value) || 0)"
+                                       min="0" step="1" placeholder="Hydro OK">
+                            </div>
+                            
+                            <div class="production-group">
+                                <label>Dryer OK <span>(Pieces)</span></label>
+                                <input type="number" value="${batch.dryerOK}" 
+                                       onchange="updateBatch(${batch.id}, 'dryerOK', parseFloat(this.value) || 0)"
+                                       min="0" step="1" placeholder="Dryer OK">
+                            </div>
+                        </div>
+                        
+                        <div class="status-section">
+                            <div class="status-group">
+                                <label>Wash Status</label>
+                                <select class="status-select" 
+                                        onchange="updateBatch(${batch.id}, 'washStatus', this.value)">
+                                    <option value="Pending" ${batch.washStatus === 'Pending' ? 'selected' : ''}>Pending</option>
+                                    <option value="In Progress" ${batch.washStatus === 'In Progress' ? 'selected' : ''}>In Progress</option>
+                                    <option value="Completed" ${batch.washStatus === 'Completed' ? 'selected' : ''}>Completed</option>
+                                    <option value="On Hold" ${batch.washStatus === 'On Hold' ? 'selected' : ''}>On Hold</option>
+                                </select>
+                            </div>
+                            
+                            <div class="status-group">
+                                <label>Hydro Status</label>
+                                <select class="status-select" 
+                                        onchange="updateBatch(${batch.id}, 'hydroStatus', this.value)">
+                                    <option value="Pending" ${batch.hydroStatus === 'Pending' ? 'selected' : ''}>Pending</option>
+                                    <option value="In Progress" ${batch.hydroStatus === 'In Progress' ? 'selected' : ''}>In Progress</option>
+                                    <option value="Completed" ${batch.hydroStatus === 'Completed' ? 'selected' : ''}>Completed</option>
+                                    <option value="On Hold" ${batch.hydroStatus === 'On Hold' ? 'selected' : ''}>On Hold</option>
+                                </select>
+                            </div>
+                            
+                            <div class="status-group">
+                                <label>Dryer Status</label>
+                                <select class="status-select" 
+                                        onchange="updateBatch(${batch.id}, 'dryerStatus', this.value)">
+                                    <option value="Pending" ${batch.dryerStatus === 'Pending' ? 'selected' : ''}>Pending</option>
+                                    <option value="In Progress" ${batch.dryerStatus === 'In Progress' ? 'selected' : ''}>In Progress</option>
+                                    <option value="Completed" ${batch.dryerStatus === 'Completed' ? 'selected' : ''}>Completed</option>
+                                    <option value="On Hold" ${batch.dryerStatus === 'On Hold' ? 'selected' : ''}>On Hold</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                container.innerHTML += batchHTML;
+            });
+        }
+        
+        // Update batch data
+        function updateBatch(batchId, field, value) {
+            const batch = batches.find(b => b.id === batchId);
+            if (batch) {
+                batch[field] = value;
+                updateTotals();
+                updateSummaryTable();
+                updateChart();
+            }
+        }
+        
+        // Update totals
+        function updateTotals() {
+            const totals = {
+                weight: 0,
+                washQty: 0,
+                hydroOK: 0,
+                dryerOK: 0
+            };
+            
+            batches.forEach(batch => {
+                totals.weight += parseFloat(batch.weight) || 0;
+                totals.washQty += parseFloat(batch.washQty) || 0;
+                totals.hydroOK += parseFloat(batch.hydroOK) || 0;
+                totals.dryerOK += parseFloat(batch.dryerOK) || 0;
+            });
+            
+            document.getElementById('total-weight').textContent = totals.weight.toLocaleString('en-IN', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            });
+            document.getElementById('total-wash-qty').textContent = totals.washQty.toLocaleString();
+            document.getElementById('total-hydro').textContent = totals.hydroOK.toLocaleString();
+            document.getElementById('total-dryer').textContent = totals.dryerOK.toLocaleString();
+        }
+        
+        // Update summary table
+        function updateSummaryTable() {
+            const tbody = document.getElementById('summary-table-body');
+            tbody.innerHTML = '';
+            
+            batches.forEach(batch => {
+                const row = `
+                    <tr>
+                        <td>${batch.batchNo}</td>
+                        <td>${batch.buyer || '-'}</td>
+                        <td>${batch.color || '-'}</td>
+                        <td>${batch.lot || '-'}</td>
+                        <td>${batch.roll || '-'}</td>
+                        <td>${(parseFloat(batch.weight) || 0).toLocaleString('en-IN', {
+                            minimumFractionDigits: 2,
+                            maximumFractionDigits: 2
+                        })}</td>
+                        <td>${batch.washQty.toLocaleString()}</td>
+                        <td>${batch.hydroOK.toLocaleString()}</td>
+                        <td>${batch.dryerOK.toLocaleString()}</td>
+                        <td>
+                            <span style="color: ${
+                                batch.washStatus === 'Completed' && batch.hydroStatus === 'Completed' && batch.dryerStatus === 'Completed' 
+                                ? '#28a745' 
+                                : batch.washStatus === 'In Progress' || batch.hydroStatus === 'In Progress' || batch.dryerStatus === 'In Progress'
+                                ? '#ffc107'
+                                : '#dc3545'
+                            }; font-weight: bold;">
+                                ${batch.washStatus === 'Completed' && batch.hydroStatus === 'Completed' && batch.dryerStatus === 'Completed' 
+                                  ? 'Completed' 
+                                  : 'In Progress'}
+                            </span>
+                        </td>
+                    </tr>
+                `;
+                tbody.innerHTML += row;
+            });
+        }
+        
+        // Update chart
+        function updateChart() {
+            const ctx = document.getElementById('productionChart').getContext('2d');
+            
+            const batchNames = batches.map(b => b.batchNo);
+            const weights = batches.map(b => parseFloat(b.weight) || 0);
+            const washQuantities = batches.map(b => b.washQty);
+            const hydroQuantities = batches.map(b => b.hydroOK);
+            const dryerQuantities = batches.map(b => b.dryerOK);
+            
+            if (productionChart) {
+                productionChart.destroy();
+            }
+            
+            productionChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: batchNames,
+                    datasets: [
+                        {
+                            label: 'Weight (kg)',
+                            data: weights,
+                            backgroundColor: 'rgba(42, 82, 152, 0.7)',
+                            borderColor: 'rgba(42, 82, 152, 1)',
+                            borderWidth: 1,
+                            yAxisID: 'y'
+                        },
+                        {
+                            label: 'Wash Pieces',
+                            data: washQuantities,
+                            backgroundColor: 'rgba(220, 53, 69, 0.7)',
+                            borderColor: 'rgba(220, 53, 69, 1)',
+                            borderWidth: 1,
+                            yAxisID: 'y1'
+                        },
+                        {
+                            label: 'Hydro OK',
+                            data: hydroQuantities,
+                            backgroundColor: 'rgba(40, 167, 69, 0.7)',
+                            borderColor: 'rgba(40, 167, 69, 1)',
+                            borderWidth: 1,
+                            yAxisID: 'y1'
+                        },
+                        {
+                            label: 'Dryer OK',
+                            data: dryerQuantities,
+                            backgroundColor: 'rgba(255, 193, 7, 0.7)',
+                            borderColor: 'rgba(255, 193, 7, 1)',
+                            borderWidth: 1,
+                            yAxisID: 'y1'
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            type: 'linear',
+                            display: true,
+                            position: 'left',
+                            title: {
+                                display: true,
+                                text: 'Weight (kg)'
+                            }
+                        },
+                        y1: {
+                            type: 'linear',
+                            display: true,
+                            position: 'right',
+                            title: {
+                                display: true,
+                                text: 'Quantity (Pieces)'
+                            },
+                            grid: {
+                                drawOnChartArea: false
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                        },
+                        title: {
+                            display: true,
+                            text: 'Batch Production Overview - Weight vs Quantity'
+                        }
+                    }
+                }
+            });
+        }
+        
+        // Save all data
+        function saveAllData() {
+            localStorage.setItem('fakirBatches', JSON.stringify(batches));
+            showNotification('All batch data saved successfully!');
+        }
+        
+        // Export to CSV
+        function exportToCSV() {
+            const headers = [
+                'Batch No', 'Buyer', 'Color', 'Lot', 'Roll', 'Weight (kg)',
+                'Wash Quantity (pcs)', 'Hydro OK (pcs)', 'Dryer OK (pcs)',
+                'Wash Status', 'Hydro Status', 'Dryer Status', 'Date'
+            ];
+            
+            const csvData = [
+                headers.join(','),
+                ...batches.map(batch => [
+                    batch.batchNo,
+                    batch.buyer,
+                    batch.color,
+                    batch.lot,
+                    batch.roll,
+                    batch.weight,
+                    batch.washQty,
+                    batch.hydroOK,
+                    batch.dryerOK,
+                    batch.washStatus,
+                    batch.hydroStatus,
+                    batch.dryerStatus,
+                    batch.date
+                ].map(item => `"${item}"`).join(','))
+            ].join('\n');
+            
+            const blob = new Blob([csvData], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.setAttribute('href', url);
+            link.setAttribute('download', `fakir_batch_tracking_${new Date().toISOString().split('T')[0]}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            
+            showNotification('CSV file exported successfully!');
+        }
+        
+        // Generate PNG report
+        function generatePNGReport() {
+            html2canvas(document.querySelector('.report-section')).then(canvas => {
+                const imgData = canvas.toDataURL('image/png');
+                const link = document.createElement('a');
+                link.download = `fakir_batch_report_${new Date().toISOString().split('T')[0]}.png`;
+                link.href = imgData;
+                link.click();
+                
+                showNotification('PNG report generated successfully!');
+            });
+        }
+        
+        // Clear all data
+        function clearAllData() {
+            if (confirm('Are you sure you want to clear all batch data? This cannot be undone.')) {
+                batches = [];
+                batchCounter = 1;
+                localStorage.removeItem('fakirBatches');
+                renderAllBatches();
+                updateTotals();
+                updateSummaryTable();
+                updateChart();
+                showNotification('All batch data cleared successfully!');
+            }
+        }
+        
+        // Show notification
+        function showNotification(message, type = 'success') {
+            const notification = document.getElementById('notification');
+            notification.textContent = message;
+            notification.className = 'notification';
+            notification.classList.add(type);
+            notification.classList.add('show');
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+        
+        // Initialize app
+        document.addEventListener('DOMContentLoaded', function() {
+            loadTelegramConfig();
+            initFromStorage();
+            addLog('Batch Tracking System initialized. Ready to track!', 'info');
+        });
+    </script>
+</body>
+</html>
