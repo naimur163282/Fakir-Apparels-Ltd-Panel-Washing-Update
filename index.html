@@ -592,6 +592,106 @@
                 grid-template-columns: 1fr;
             }
         }
+        
+        /* PNG Report specific styles */
+        .report-for-png {
+            width: 800px;
+            padding: 30px;
+            background: white;
+        }
+        
+        .report-header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 3px solid #1e3c72;
+        }
+        
+        .report-header h1 {
+            color: #1e3c72;
+            font-size: 28px;
+            margin-bottom: 5px;
+        }
+        
+        .report-header h2 {
+            color: #666;
+            font-size: 16px;
+            font-weight: normal;
+        }
+        
+        .report-date {
+            text-align: right;
+            color: #666;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+        
+        .report-totals {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        
+        .report-total-item {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            border: 1px solid #dee2e6;
+        }
+        
+        .report-total-label {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .report-total-value {
+            font-size: 22px;
+            font-weight: bold;
+            color: #1e3c72;
+        }
+        
+        .report-chart-container {
+            height: 250px;
+            margin: 25px 0;
+        }
+        
+        .report-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            font-size: 12px;
+        }
+        
+        .report-table th {
+            background-color: #2a5298;
+            color: white;
+            padding: 10px 12px;
+            text-align: left;
+            font-weight: 600;
+        }
+        
+        .report-table td {
+            padding: 10px 12px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .report-table tr:nth-child(even) {
+            background-color: #f8f9fa;
+        }
+        
+        .report-footer {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+            text-align: center;
+            color: #666;
+            font-size: 11px;
+        }
     </style>
 </head>
 <body>
@@ -682,7 +782,7 @@
                 
                 <div class="batch-actions">
                     <button class="btn btn-warning" onclick="generatePNGReport()">Generate PNG Report</button>
-                    <button class="btn btn-info" onclick="sendReportToTelegram()">Send Report to Telegram</button>
+                    <button class="btn btn-info" onclick="sendFormalReportToTelegram()">Send Formal Report to Telegram</button>
                     <button class="btn btn-danger" onclick="clearAllData()">Clear All Data</button>
                 </div>
                 
@@ -712,6 +812,9 @@
             <p>Fakir Apparels Ltd - Batch Tracking System | Tracking: Buyer, Color, Lot, Roll, Weight | Bot: @PANELWASH_BOT</p>
         </div>
     </div>
+    
+    <!-- Hidden div for PNG report generation -->
+    <div id="pngReportContainer" style="display: none;"></div>
     
     <div class="notification" id="notification">
         Data saved successfully!
@@ -846,7 +949,7 @@
             return null;
         }
         
-        // Send batch data to Telegram
+        // Send batch data to Telegram - FORMAL VERSION
         async function sendToTelegram() {
             if (batches.length === 0) {
                 addLog('No data to send. Please add batch information first.', 'warning');
@@ -861,7 +964,7 @@
             }
             
             try {
-                addLog('Preparing batch data for Telegram...', 'info');
+                addLog('Preparing formal batch report for Telegram...', 'info');
                 const chatId = telegramConfig.chatId || await getDefaultChatId();
                 
                 if (!chatId) {
@@ -870,32 +973,74 @@
                     return;
                 }
                 
-                // Format the message
-                let message = `<b>🏭 Fakir Apparels - Batch Tracking Report</b>\n`;
-                message += `📅 ${new Date().toLocaleString()}\n`;
-                message += `📊 Total Batches: ${batches.length}\n\n`;
+                // Calculate totals
+                const totals = {
+                    weight: batches.reduce((sum, batch) => sum + (parseFloat(batch.weight) || 0), 0),
+                    washQty: batches.reduce((sum, batch) => sum + (parseFloat(batch.washQty) || 0), 0),
+                    hydroOK: batches.reduce((sum, batch) => sum + (parseFloat(batch.hydroOK) || 0), 0),
+                    dryerOK: batches.reduce((sum, batch) => sum + (parseFloat(batch.dryerOK) || 0), 0)
+                };
                 
-                message += `<b>📋 Batch Details:</b>\n`;
+                // Format formal message with proper alignment
+                let message = `<b>🏭 FAKIR APPARELS LTD - PRODUCTION REPORT</b>\n`;
+                message += `══════════════════════════════════════════════════\n`;
+                message += `📅 Report Date: ${new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}\n`;
+                message += `🕒 Report Time: ${new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}\n`;
+                message += `📋 Total Batches Processed: ${batches.length}\n`;
+                message += `══════════════════════════════════════════════════\n\n`;
+                
+                message += `<b>📊 PRODUCTION SUMMARY</b>\n`;
+                message += `├─ Total Fabric Weight: ${totals.weight.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} kg\n`;
+                message += `├─ Total Wash Quantity: ${totals.washQty.toLocaleString()} pieces\n`;
+                message += `├─ Hydro OK Quantity: ${totals.hydroOK.toLocaleString()} pieces\n`;
+                message += `└─ Dryer OK Quantity: ${totals.dryerOK.toLocaleString()} pieces\n\n`;
+                
+                message += `<b>📋 BATCH DETAILS</b>\n`;
+                message += `══════════════════════════════════════════════════\n`;
+                
+                // Create a table-like format
                 batches.forEach((batch, index) => {
-                    message += `<b>${index + 1}. ${batch.batchNo}</b>\n`;
-                    message += `   👥 Buyer: ${batch.buyer || 'N/A'}\n`;
-                    message += `   🎨 Color: ${batch.color || 'N/A'}\n`;
-                    message += `   🏷️ Lot: ${batch.lot || 'N/A'}\n`;
-                    message += `   📜 Roll: ${batch.roll || 'N/A'}\n`;
-                    message += `   ⚖️ Weight: ${batch.weight || 0} kg\n`;
-                    message += `   👕 Wash: ${batch.washQty || 0} pcs\n`;
-                    message += `   💧 Hydro: ${batch.hydroOK || 0} pcs\n`;
-                    message += `   🔥 Dryer: ${batch.dryerOK || 0} pcs\n`;
-                    message += `   📍 Status: ${batch.washStatus}/${batch.hydroStatus}/${batch.dryerStatus}\n\n`;
+                    const statusColor = batch.washStatus === 'Completed' && batch.hydroStatus === 'Completed' && batch.dryerStatus === 'Completed' 
+                        ? '🟢' 
+                        : batch.washStatus === 'In Progress' || batch.hydroStatus === 'In Progress' || batch.dryerStatus === 'In Progress'
+                        ? '🟡'
+                        : '🔴';
+                    
+                    message += `<b>Batch ${index + 1}: ${batch.batchNo} ${statusColor}</b>\n`;
+                    message += `│ Buyer    : ${batch.buyer || '-'}\n`;
+                    message += `│ Color    : ${batch.color || '-'}\n`;
+                    message += `│ Lot      : ${batch.lot || '-'}\n`;
+                    message += `│ Roll     : ${batch.roll || '-'}\n`;
+                    message += `│ Weight   : ${(parseFloat(batch.weight) || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} kg\n`;
+                    message += `│ Wash Qty : ${batch.washQty || 0} pcs\n`;
+                    message += `│ Hydro OK : ${batch.hydroOK || 0} pcs (${batch.hydroStatus})\n`;
+                    message += `│ Dryer OK : ${batch.dryerOK || 0} pcs (${batch.dryerStatus})\n`;
+                    message += `│ Status   : ${batch.washStatus} / ${batch.hydroStatus} / ${batch.dryerStatus}\n`;
+                    
+                    if (index < batches.length - 1) {
+                        message += `├──────────────────────────────────────────────────\n`;
+                    } else {
+                        message += `└──────────────────────────────────────────────────\n`;
+                    }
                 });
                 
-                message += `<b>📈 Overall Totals:</b>\n`;
-                message += `⚖️ Total Weight: ${document.getElementById('total-weight').textContent}\n`;
-                message += `👕 Total Wash: ${document.getElementById('total-wash-qty').textContent} pcs\n`;
-                message += `💧 Total Hydro OK: ${document.getElementById('total-hydro').textContent} pcs\n`;
-                message += `🔥 Total Dryer OK: ${document.getElementById('total-dryer').textContent} pcs\n\n`;
+                message += `\n<b>📈 PRODUCTION EFFICIENCY</b>\n`;
+                const washEfficiency = totals.washQty > 0 ? ((totals.hydroOK / totals.washQty) * 100).toFixed(1) : 0;
+                const hydroEfficiency = totals.hydroOK > 0 ? ((totals.dryerOK / totals.hydroOK) * 100).toFixed(1) : 0;
+                const overallEfficiency = totals.washQty > 0 ? ((totals.dryerOK / totals.washQty) * 100).toFixed(1) : 0;
                 
-                message += `Generated by Fakir Apparels Batch Tracking System`;
+                message += `├─ Wash → Hydro Efficiency: ${washEfficiency}%\n`;
+                message += `├─ Hydro → Dryer Efficiency: ${hydroEfficiency}%\n`;
+                message += `└─ Overall Efficiency: ${overallEfficiency}%\n\n`;
+                
+                message += `<i>📄 Report Generated Automatically</i>\n`;
+                message += `<i>🤖 via @${telegramConfig.botUsername}</i>\n`;
+                message += `══════════════════════════════════════════════════`;
+                
+                // Split message if too long (Telegram has 4096 character limit)
+                if (message.length > 4000) {
+                    message = message.substring(0, 4000) + "\n...[Message truncated due to length]";
+                }
                 
                 // Send message to Telegram
                 const response = await fetch(`${TELEGRAM_API_URL}${telegramConfig.botToken}/sendMessage`, {
@@ -913,10 +1058,10 @@
                 const data = await response.json();
                 
                 if (data.ok) {
-                    addLog('✅ Batch data sent to Telegram successfully!', 'success');
-                    showNotification('Batch data sent to Telegram!');
+                    addLog('✅ Formal production report sent to Telegram successfully!', 'success');
+                    showNotification('Formal report sent to Telegram!');
                 } else {
-                    addLog(`❌ Failed to send data: ${data.description}`, 'error');
+                    addLog(`❌ Failed to send report: ${data.description}`, 'error');
                 }
             } catch (error) {
                 addLog(`❌ Network error: ${error.message}`, 'error');
@@ -924,8 +1069,8 @@
             }
         }
         
-        // Send detailed report to Telegram
-        async function sendReportToTelegram() {
+        // Send formal report to Telegram (more detailed)
+        async function sendFormalReportToTelegram() {
             if (batches.length === 0) {
                 showNotification('No data to send!', 'warning');
                 return;
@@ -937,6 +1082,12 @@
             }
             
             try {
+                const chatId = telegramConfig.chatId || await getDefaultChatId();
+                if (!chatId) {
+                    showNotification('Please start a chat with @PANELWASH_BOT first!', 'error');
+                    return;
+                }
+                
                 // Calculate totals
                 const totals = {
                     weight: batches.reduce((sum, batch) => sum + (parseFloat(batch.weight) || 0), 0),
@@ -945,50 +1096,59 @@
                     dryerOK: batches.reduce((sum, batch) => sum + (parseFloat(batch.dryerOK) || 0), 0)
                 };
                 
-                // Format detailed report
-                let report = `<b>📊 FAKIR APPARELS - BATCH TRACKING REPORT</b>\n`;
-                report += `══════════════════════════════════════\n`;
-                report += `📅 Report Date: ${new Date().toLocaleDateString()}\n`;
-                report += `🕒 Report Time: ${new Date().toLocaleTimeString()}\n`;
-                report += `📋 Total Batches: ${batches.length}\n`;
-                report += `══════════════════════════════════════\n\n`;
+                // Create very formal report
+                let report = `╔══════════════════════════════════════════════════╗\n`;
+                report += `║         FAKIR APPARELS LTD - PRODUCTION REPORT       ║\n`;
+                report += `║             BATCH TRACKING SYSTEM                    ║\n`;
+                report += `╠══════════════════════════════════════════════════╣\n`;
+                report += `║ Date: ${new Date().toLocaleDateString('en-GB')}                          ║\n`;
+                report += `║ Time: ${new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}                              ║\n`;
+                report += `║ Report ID: ${new Date().getTime()}                         ║\n`;
+                report += `╠══════════════════════════════════════════════════╣\n\n`;
                 
-                report += `<b>📈 OVERALL TOTALS:</b>\n`;
-                report += `├─ ⚖️ Total Weight: ${totals.weight.toLocaleString('en-IN', {
-                    minimumFractionDigits: 2,
-                    maximumFractionDigits: 2
-                })} kg\n`;
-                report += `├─ 👕 Total Wash Pieces: ${totals.washQty.toLocaleString()} pcs\n`;
-                report += `├─ 💧 Total Hydro OK: ${totals.hydroOK.toLocaleString()} pcs\n`;
-                report += `└─ 🔥 Total Dryer OK: ${totals.dryerOK.toLocaleString()} pcs\n\n`;
+                report += `PRODUCTION OVERVIEW\n`;
+                report += `────────────────────────────────────────────────────\n`;
+                report += `Total Batches       : ${batches.length}\n`;
+                report += `Total Weight        : ${totals.weight.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} kg\n`;
+                report += `Total Wash Pieces   : ${totals.washQty.toLocaleString()}\n`;
+                report += `Total Hydro OK      : ${totals.hydroOK.toLocaleString()}\n`;
+                report += `Total Dryer OK      : ${totals.dryerOK.toLocaleString()}\n\n`;
                 
-                report += `<b>📋 BATCH DETAILS:</b>\n`;
-                report += `══════════════════════════════════════\n`;
+                report += `BATCH DETAILS\n`;
+                report += `────────────────────────────────────────────────────\n`;
                 
                 batches.forEach((batch, index) => {
-                    report += `<b>Batch ${index + 1}: ${batch.batchNo}</b>\n`;
-                    report += `├─ 👥 Buyer: ${batch.buyer || '-'}\n`;
-                    report += `├─ 🎨 Color: ${batch.color || '-'}\n`;
-                    report += `├─ 🏷️ Lot: ${batch.lot || '-'}\n`;
-                    report += `├─ 📜 Roll: ${batch.roll || '-'}\n`;
-                    report += `├─ ⚖️ Weight: ${batch.weight || 0} kg\n`;
-                    report += `├─ 👕 Wash: ${batch.washQty || 0} pcs\n`;
-                    report += `├─ 💧 Hydro: ${batch.hydroOK || 0} pcs (${batch.hydroStatus})\n`;
-                    report += `├─ 🔥 Dryer: ${batch.dryerOK || 0} pcs (${batch.dryerStatus})\n`;
-                    report += `└─ 📍 Overall: ${batch.washStatus}/${batch.hydroStatus}/${batch.dryerStatus}\n`;
-                    report += `──────────────────────────────────────\n`;
+                    report += `\nBATCH ${index + 1}: ${batch.batchNo}\n`;
+                    report += `Buyer          : ${batch.buyer || 'Not Specified'}\n`;
+                    report += `Color          : ${batch.color || 'Not Specified'}\n`;
+                    report += `Lot No         : ${batch.lot || 'Not Specified'}\n`;
+                    report += `Roll No        : ${batch.roll || 'Not Specified'}\n`;
+                    report += `Fabric Weight  : ${(parseFloat(batch.weight) || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} kg\n`;
+                    report += `Wash Quantity  : ${batch.washQty || 0} pieces\n`;
+                    report += `Hydro OK       : ${batch.hydroOK || 0} pieces\n`;
+                    report += `Dryer OK       : ${batch.dryerOK || 0} pieces\n`;
+                    report += `Wash Status    : ${batch.washStatus}\n`;
+                    report += `Hydro Status   : ${batch.hydroStatus}\n`;
+                    report += `Dryer Status   : ${batch.dryerStatus}\n`;
+                    report += `─`.repeat(50) + `\n`;
                 });
                 
-                report += `\n<i>🔗 Sent via Fakir Apparels Batch Tracking System</i>`;
-                report += `\n<i>🤖 Bot: @${telegramConfig.botUsername}</i>`;
+                report += `\nPRODUCTION EFFICIENCY METRICS\n`;
+                report += `────────────────────────────────────────────────────\n`;
+                const washEfficiency = totals.washQty > 0 ? ((totals.hydroOK / totals.washQty) * 100).toFixed(2) : 0;
+                const hydroEfficiency = totals.hydroOK > 0 ? ((totals.dryerOK / totals.hydroOK) * 100).toFixed(2) : 0;
                 
-                // Send to Telegram
-                const chatId = telegramConfig.chatId || await getDefaultChatId();
-                if (!chatId) {
-                    showNotification('Please start a chat with @PANELWASH_BOT first!', 'error');
-                    return;
-                }
+                report += `Wash → Hydro Efficiency : ${washEfficiency}%\n`;
+                report += `Hydro → Dryer Efficiency: ${hydroEfficiency}%\n`;
+                report += `Overall Yield          : ${((totals.dryerOK / totals.washQty) * 100).toFixed(2)}%\n\n`;
                 
+                report += `╔══════════════════════════════════════════════════╗\n`;
+                report += `║         END OF REPORT - FAKIR APPARELS LTD       ║\n`;
+                report += `║      Automated Production Tracking System        ║\n`;
+                report += `║              Bot: @${telegramConfig.botUsername}               ║\n`;
+                report += `╚══════════════════════════════════════════════════╝`;
+                
+                // Send as plain text (monospace)
                 const response = await fetch(`${TELEGRAM_API_URL}${telegramConfig.botToken}/sendMessage`, {
                     method: 'POST',
                     headers: {
@@ -996,18 +1156,241 @@
                     },
                     body: JSON.stringify({
                         chat_id: chatId,
-                        text: report,
+                        text: `<pre>${report}</pre>`,
                         parse_mode: 'HTML'
                     })
                 });
                 
                 if (response.ok) {
-                    addLog('✅ Detailed batch report sent to Telegram!', 'success');
-                    showNotification('Detailed batch report sent to Telegram!');
+                    addLog('✅ Detailed formal report sent to Telegram!', 'success');
+                    showNotification('Detailed formal report sent to Telegram!');
                 }
             } catch (error) {
-                addLog(`❌ Error sending report: ${error.message}`, 'error');
-                showNotification('Failed to send report!', 'error');
+                addLog(`❌ Error sending formal report: ${error.message}`, 'error');
+                showNotification('Failed to send formal report!', 'error');
+            }
+        }
+        
+        // Create HTML for PNG report
+        function createPNGReportHTML() {
+            const totals = {
+                weight: batches.reduce((sum, batch) => sum + (parseFloat(batch.weight) || 0), 0),
+                washQty: batches.reduce((sum, batch) => sum + (parseFloat(batch.washQty) || 0), 0),
+                hydroOK: batches.reduce((sum, batch) => sum + (parseFloat(batch.hydroOK) || 0), 0),
+                dryerOK: batches.reduce((sum, batch) => sum + (parseFloat(batch.dryerOK) || 0), 0)
+            };
+            
+            let tableRows = '';
+            batches.forEach(batch => {
+                const status = batch.washStatus === 'Completed' && batch.hydroStatus === 'Completed' && batch.dryerStatus === 'Completed' 
+                    ? '🟢 Completed'
+                    : batch.washStatus === 'In Progress' || batch.hydroStatus === 'In Progress' || batch.dryerStatus === 'In Progress'
+                    ? '🟡 In Progress'
+                    : '🔴 Pending';
+                
+                tableRows += `
+                    <tr>
+                        <td>${batch.batchNo}</td>
+                        <td>${batch.buyer || '-'}</td>
+                        <td>${batch.color || '-'}</td>
+                        <td>${batch.lot || '-'}</td>
+                        <td>${batch.roll || '-'}</td>
+                        <td>${(parseFloat(batch.weight) || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+                        <td>${batch.washQty.toLocaleString()}</td>
+                        <td>${batch.hydroOK.toLocaleString()}</td>
+                        <td>${batch.dryerOK.toLocaleString()}</td>
+                        <td>${status}</td>
+                    </tr>
+                `;
+            });
+            
+            return `
+                <div class="report-for-png">
+                    <div class="report-header">
+                        <h1>FAKIR APPARELS LTD</h1>
+                        <h2>Production Batch Tracking Report</h2>
+                    </div>
+                    
+                    <div class="report-date">
+                        Generated on: ${new Date().toLocaleDateString('en-GB', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })} at ${new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}
+                    </div>
+                    
+                    <div class="report-totals">
+                        <div class="report-total-item">
+                            <div class="report-total-label">Total Weight</div>
+                            <div class="report-total-value">${totals.weight.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} kg</div>
+                        </div>
+                        <div class="report-total-item">
+                            <div class="report-total-label">Wash Pieces</div>
+                            <div class="report-total-value">${totals.washQty.toLocaleString()}</div>
+                        </div>
+                        <div class="report-total-item">
+                            <div class="report-total-label">Hydro OK</div>
+                            <div class="report-total-value">${totals.hydroOK.toLocaleString()}</div>
+                        </div>
+                        <div class="report-total-item">
+                            <div class="report-total-label">Dryer OK</div>
+                            <div class="report-total-value">${totals.dryerOK.toLocaleString()}</div>
+                        </div>
+                    </div>
+                    
+                    <div class="report-chart-container">
+                        <canvas id="pngChart"></canvas>
+                    </div>
+                    
+                    <table class="report-table">
+                        <thead>
+                            <tr>
+                                <th>Batch No</th>
+                                <th>Buyer</th>
+                                <th>Color</th>
+                                <th>Lot</th>
+                                <th>Roll</th>
+                                <th>Weight (kg)</th>
+                                <th>Wash Pcs</th>
+                                <th>Hydro OK</th>
+                                <th>Dryer OK</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${tableRows}
+                        </tbody>
+                    </table>
+                    
+                    <div class="report-footer">
+                        <p>FAKIR APPARELS LTD - Production Department | This is an automatically generated report</p>
+                        <p>Total Batches: ${batches.length} | Report ID: ${new Date().getTime()}</p>
+                    </div>
+                </div>
+            `;
+        }
+        
+        // Generate PNG report with proper scaling
+        async function generatePNGReport() {
+            if (batches.length === 0) {
+                showNotification('No data to generate report!', 'warning');
+                return;
+            }
+            
+            try {
+                showNotification('Generating PNG report...', 'info');
+                
+                // Create report HTML
+                const reportHTML = createPNGReportHTML();
+                const container = document.getElementById('pngReportContainer');
+                container.innerHTML = reportHTML;
+                container.style.display = 'block';
+                
+                // Create chart for PNG
+                const chartCanvas = document.createElement('canvas');
+                chartCanvas.id = 'pngChartTemp';
+                chartCanvas.width = 700;
+                chartCanvas.height = 250;
+                container.querySelector('.report-chart-container').appendChild(chartCanvas);
+                
+                const ctx = chartCanvas.getContext('2d');
+                const batchNames = batches.map(b => b.batchNo);
+                const weights = batches.map(b => parseFloat(b.weight) || 0);
+                const washQuantities = batches.map(b => b.washQty);
+                const hydroQuantities = batches.map(b => b.hydroOK);
+                const dryerQuantities = batches.map(b => b.dryerOK);
+                
+                new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: batchNames,
+                        datasets: [
+                            {
+                                label: 'Weight (kg)',
+                                data: weights,
+                                backgroundColor: 'rgba(42, 82, 152, 0.8)',
+                                borderColor: 'rgba(42, 82, 152, 1)',
+                                borderWidth: 1
+                            },
+                            {
+                                label: 'Wash Pieces',
+                                data: washQuantities,
+                                backgroundColor: 'rgba(220, 53, 69, 0.8)',
+                                borderColor: 'rgba(220, 53, 69, 1)',
+                                borderWidth: 1
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: false,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'top',
+                            },
+                            title: {
+                                display: true,
+                                text: 'Production Overview',
+                                font: {
+                                    size: 16
+                                }
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                title: {
+                                    display: true,
+                                    text: 'Quantity'
+                                }
+                            }
+                        }
+                    }
+                });
+                
+                // Wait for chart to render
+                await new Promise(resolve => setTimeout(resolve, 500));
+                
+                // Use html2canvas with better options
+                const options = {
+                    scale: 2, // Higher resolution
+                    useCORS: true,
+                    allowTaint: true,
+                    backgroundColor: '#ffffff',
+                    logging: false,
+                    width: container.offsetWidth,
+                    height: container.scrollHeight,
+                    windowWidth: container.scrollWidth,
+                    windowHeight: container.scrollHeight
+                };
+                
+                html2canvas(container, options).then(canvas => {
+                    // Convert canvas to image
+                    const imgData = canvas.toDataURL('image/png', 1.0);
+                    
+                    // Create download link
+                    const link = document.createElement('a');
+                    link.download = `Fakir_Production_Report_${new Date().toISOString().split('T')[0]}.png`;
+                    link.href = imgData;
+                    
+                    // Trigger download
+                    document.body.appendChild(link);
+                    link.click();
+                    document.body.removeChild(link);
+                    
+                    // Clean up
+                    container.innerHTML = '';
+                    container.style.display = 'none';
+                    
+                    showNotification('PNG report generated successfully!');
+                }).catch(error => {
+                    console.error('Error generating PNG:', error);
+                    showNotification('Error generating PNG report!', 'error');
+                    container.innerHTML = '';
+                    container.style.display = 'none';
+                });
+                
+            } catch (error) {
+                console.error('Error in PNG generation:', error);
+                showNotification('Failed to generate PNG report!', 'error');
+                document.getElementById('pngReportContainer').innerHTML = '';
+                document.getElementById('pngReportContainer').style.display = 'none';
             }
         }
         
@@ -1240,6 +1623,12 @@
             tbody.innerHTML = '';
             
             batches.forEach(batch => {
+                const status = batch.washStatus === 'Completed' && batch.hydroStatus === 'Completed' && batch.dryerStatus === 'Completed' 
+                    ? '🟢 Completed'
+                    : batch.washStatus === 'In Progress' || batch.hydroStatus === 'In Progress' || batch.dryerStatus === 'In Progress'
+                    ? '🟡 In Progress'
+                    : '🔴 Pending';
+                
                 const row = `
                     <tr>
                         <td>${batch.batchNo}</td>
@@ -1255,16 +1644,8 @@
                         <td>${batch.hydroOK.toLocaleString()}</td>
                         <td>${batch.dryerOK.toLocaleString()}</td>
                         <td>
-                            <span style="color: ${
-                                batch.washStatus === 'Completed' && batch.hydroStatus === 'Completed' && batch.dryerStatus === 'Completed' 
-                                ? '#28a745' 
-                                : batch.washStatus === 'In Progress' || batch.hydroStatus === 'In Progress' || batch.dryerStatus === 'In Progress'
-                                ? '#ffc107'
-                                : '#dc3545'
-                            }; font-weight: bold;">
-                                ${batch.washStatus === 'Completed' && batch.hydroStatus === 'Completed' && batch.dryerStatus === 'Completed' 
-                                  ? 'Completed' 
-                                  : 'In Progress'}
+                            <span style="font-weight: bold;">
+                                ${status}
                             </span>
                         </td>
                     </tr>
@@ -1410,19 +1791,6 @@
             showNotification('CSV file exported successfully!');
         }
         
-        // Generate PNG report
-        function generatePNGReport() {
-            html2canvas(document.querySelector('.report-section')).then(canvas => {
-                const imgData = canvas.toDataURL('image/png');
-                const link = document.createElement('a');
-                link.download = `fakir_batch_report_${new Date().toISOString().split('T')[0]}.png`;
-                link.href = imgData;
-                link.click();
-                
-                showNotification('PNG report generated successfully!');
-            });
-        }
-        
         // Clear all data
         function clearAllData() {
             if (confirm('Are you sure you want to clear all batch data? This cannot be undone.')) {
@@ -1458,4 +1826,4 @@
         });
     </script>
 </body>
-</html>
+                                </html>
